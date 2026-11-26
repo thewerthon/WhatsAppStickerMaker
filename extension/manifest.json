@@ -1,34 +1,65 @@
 {
   "manifest_version": 3,
-  "name": "Audio Stickers",
-  "version": "0.7.2",
-  "description": "Create stickers with sound from a video, image, or GIF and send them from WhatsApp Web. Unofficial extension.",
+  "name": "__MSG_extensionName__",
+  "version": "1.0.0",
+  "description": "__MSG_extensionDescription__",
+  "default_locale": "en",
   "icons": {
-    "16": "icons/icono-16.png",
-    "32": "icons/icono-32.png",
-    "48": "icons/icono-48.png",
-    "128": "icons/icono-128.png"
+    "16": "icons/icon-16.png",
+    "32": "icons/icon-32.png",
+    "48": "icons/icon-48.png",
+    "128": "icons/icon-128.png"
   },
   "permissions": ["storage"],
   "host_permissions": ["https://web.whatsapp.com/*"],
-  "background": { "service_worker": "background.js" },
+  "background": {
+    "service_worker": "background.js"
+  },
   "action": {
-    "default_title": "Create audio sticker",
+    "default_title": "__MSG_actionTitle__",
     "default_icon": {
-      "16": "icons/icono-16.png",
-      "32": "icons/icono-32.png"
+      "16": "icons/icon-16.png",
+      "32": "icons/icon-32.png"
     }
   },
-  "options_page": "registro.html",
+  "options_page": "log.html",
   "content_scripts": [
     {
-      "matches": ["https://web.whatsapp.com/*"],
-      "js": ["src/bridge.js"],
+      "matches": [
+        "https://web.whatsapp.com/*"
+      ],
+      "js": [
+        "src/bridge.js"
+      ],
       "run_at": "document_start"
     },
     {
-      "matches": ["https://web.whatsapp.com/*"],
-      "js": ["src/logger.js", "src/convert.js", "src/wa.js", "src/ui.js", "src/main.js"],
+      "matches": [
+        "https://web.whatsapp.com/*"
+      ],
+      "js": [
+        "src/logger.js",
+        "src/i18n.js",
+        "src/dom.js",
+        "src/files.js",
+        "src/framing.js",
+        "src/timeline.js",
+        "src/loudness.js",
+        "src/timestretch.js",
+        "src/concurrency.js",
+        "src/convert.js",
+        "src/animation-player.js",
+        "src/cropper.js",
+        "src/wa.js",
+        "src/ui-common.js",
+        "src/ui-trimmer.js",
+        "src/ui-sound.js",
+        "src/ui-format.js",
+        "src/ui-create.js",
+        "src/ui-form.js",
+        "src/ui.js",
+        "src/main.js"
+      ],
       "run_at": "document_idle",
       "world": "MAIN"
     }

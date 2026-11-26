@@ -1,0 +1,11 @@
+{
+  "extensionName": {
+    "message": "WhatsApp Sticker Maker"
+  },
+  "extensionDescription": {
+    "message": "Crie figurinhas do WhatsApp a partir de um vídeo, GIF ou imagem, com ou sem áudio, e envie pelo WhatsApp Web. Extensão não oficial."
+  },
+  "actionTitle": {
+    "message": "Criar figurinha"
+  }
+}

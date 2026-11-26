@@ -1,0 +1,11 @@
+{
+  "extensionName": {
+    "message": "WhatsApp Sticker Maker"
+  },
+  "extensionDescription": {
+    "message": "Create WhatsApp stickers from a video, GIF or image, with or without audio, and send them from WhatsApp Web. Unofficial extension."
+  },
+  "actionTitle": {
+    "message": "Create sticker"
+  }
+}
