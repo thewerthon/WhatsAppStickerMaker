@@ -1,15 +1,31 @@
 <!doctype html>
 <html><head><meta charset="utf-8">
 <meta http-equiv="Content-Security-Policy" content="require-trusted-types-for 'script'; trusted-types 'none'">
-<title>Prueba de interfaz</title></head>
+<title>Panel Test</title></head>
 <body>
-<p>Prueba de la interfaz con Trusted Types obligatorio (como WhatsApp Web), sin WhatsApp real.</p>
+<p>Panel test with Trusted Types enforced (as in WhatsApp Web), without the real WhatsApp.</p>
 <script src="../extension/src/logger.js"></script>
+<script src="../extension/src/i18n.js"></script>
+<script src="../extension/src/dom.js"></script>
+<script src="../extension/src/files.js"></script>
+<script src="../extension/src/framing.js"></script>
+<script src="../extension/src/timeline.js"></script>
+<script src="../extension/src/loudness.js"></script>
+<script src="../extension/src/timestretch.js"></script>
+<script src="../extension/src/concurrency.js"></script>
 <script src="../extension/src/convert.js"></script>
+<script src="../extension/src/animation-player.js"></script>
+<script src="../extension/src/cropper.js"></script>
 <script src="../extension/src/wa.js"></script>
+<script src="../extension/src/ui-common.js"></script>
+<script src="../extension/src/ui-trimmer.js"></script>
+<script src="../extension/src/ui-sound.js"></script>
+<script src="../extension/src/ui-format.js"></script>
+<script src="../extension/src/ui-create.js"></script>
+<script src="../extension/src/ui-form.js"></script>
 <script src="../extension/src/ui.js"></script>
 <script>
-  WAAS.mountUI();
+  StickerMaker.mountUI();
   window.uiReady = true;
 </script>
 </body></html>

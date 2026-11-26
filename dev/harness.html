@@ -1,8 +1,16 @@
 <!doctype html>
-<html><head><meta charset="utf-8"><title>Prueba de conversión</title></head>
+<html><head><meta charset="utf-8"><title>Conversion Test</title></head>
 <body>
-<p>Página de prueba de la conversión (no forma parte de la extensión cargada en Chrome).</p>
+<p>Conversion test page (not part of the extension loaded in Chrome).</p>
 <script src="../extension/src/logger.js"></script>
+<script src="../extension/src/i18n.js"></script>
+<script src="../extension/src/dom.js"></script>
+<script src="../extension/src/files.js"></script>
+<script src="../extension/src/framing.js"></script>
+<script src="../extension/src/timeline.js"></script>
+<script src="../extension/src/loudness.js"></script>
+<script src="../extension/src/timestretch.js"></script>
+<script src="../extension/src/concurrency.js"></script>
 <script src="../extension/src/convert.js"></script>
 <script>
   async function toB64(blob) {
@@ -16,26 +24,26 @@
     return new File([blob], decodeURIComponent(url.split("/").pop()), { type: blob.type || fallbackType });
   }
 
-  // opts: start, maxDur, mode, fps, side, syncMs y, para las pestañas nuevas:
+  // opts: start, maxDur, crop (normalized {x, y, width, height}), fps, side, syncMs, normalize, gainDecibels and, for the other tabs:
   //   kind ("video" | "gif" | "image"), audioUrl, audioStart, audioDur, fit, still.
   window.testConvert = async function (url, opts = {}) {
     const kind = opts.kind || "video";
     const file = await fileFrom(url, kind === "video" ? "video/mp4" : "image/gif");
     let meta, visual, audio;
     if (kind === "image") {
-      meta = await WAAS.probeImage(file);
+      meta = await StickerMaker.probeImage(file);
       visual = { kind, file };
     } else if (kind === "gif") {
-      meta = await WAAS.probeAnimation(file);
+      meta = await StickerMaker.probeAnimation(file);
       visual = { kind, file, start: 0, dur: meta.duration };
     } else {
-      meta = await WAAS.probeVideo(file);
+      meta = await StickerMaker.probeVideo(file);
       const start = opts.start || 0;
       visual = { kind, file, start, dur: Math.min(opts.maxDur || 10, meta.duration - start) };
     }
     if (opts.audioUrl) {
       const af = await fileFrom(opts.audioUrl, "audio/mpeg");
-      const a = await WAAS.probeAudio(af);
+      const a = await StickerMaker.probeAudio(af);
       const start = opts.audioStart || 0;
       audio = { file: af, start, dur: Math.min(opts.audioDur || 10, a.duration - start) };
     } else {
@@ -43,39 +51,39 @@
     }
     const t0 = performance.now();
     try {
-      const res = await WAAS.convert({ visual, audio, fit: opts.fit || "repetir", still: !!opts.still, syncMs: opts.syncMs || 0, mode: opts.mode || "ajustar", fps: opts.fps || "auto", side: opts.side || "auto" });
-      const cap = WAAS.entries.filter(e => e.event === "video:cuadros").slice(-1).map(e => e.data.metodo + "/" + e.data.fpsCaptura + "fps/" + e.data.ladoCaptura + "px/" + e.data.ms + "ms")[0];
+      const res = await StickerMaker.convert({ visual, audio, fit: opts.fit || "loop", still: !!opts.still, syncMs: opts.syncMs || 0, crop: opts.crop || null, normalize: !!opts.normalize, gainDecibels: opts.gainDecibels || 0, fps: opts.fps || "auto", side: opts.side || "auto" });
+      const cap = StickerMaker.entries.filter(e => e.event === "video:frames").slice(-1).map(e => e.data.method + "/" + e.data.captureFps + "fps/" + e.data.captureSide + "px/" + e.data.ms + "ms")[0];
       return { ok: true, meta, cap, info: res.info, ms: Math.round(performance.now() - t0), webp: await toB64(res.webp), ogg: await toB64(res.ogg) };
     } catch (e) {
-      return { ok: false, meta, error: String(e && e.stack || e), log: WAAS.entries.slice(-15) };
+      return { ok: false, meta, error: String(e && e.stack || e), log: StickerMaker.entries.slice(-15) };
     }
   };
 
   window.testEstimate = async function (url, opts) {
     const blob = await (await fetch(url)).blob();
     const file = new File([blob], decodeURIComponent(url.split("/").pop()), { type: blob.type || "video/mp4" });
-    const meta = await WAAS.probeVideo(file);
+    const meta = await StickerMaker.probeVideo(file);
     const duration = Math.min(opts.maxDur || 10, meta.duration);
-    const an = await WAAS.analyze({ file, start: 0, duration, mode: "ajustar" });
-    const ok = an.cells.filter(c => c.estado === "ok"), baja = an.cells.filter(c => c.estado === "baja");
+    const an = await StickerMaker.analyze({ file, start: 0, duration });
+    const ok = an.cells.filter(c => c.status === "fits"), lower = an.cells.filter(c => c.status === "lower");
     const picks = [an.auto];
     const best512 = ok.filter(c => c.side >= 384).sort((a, b) => b.est - a.est)[0]; if (best512) picks.push(best512);
     const nearLimit = ok.sort((a, b) => b.est - a.est)[0]; if (nearLimit) picks.push(nearLimit);
-    if (baja.length) picks.push(baja.sort((a, b) => a.est - b.est)[0]);
+    if (lower.length) picks.push(lower.sort((a, b) => a.est - b.est)[0]);
     const res = [];
     const seen = new Set();
     for (const c of picks) {
       if (!c || seen.has(c.side + "x" + c.fps)) continue; seen.add(c.side + "x" + c.fps);
       try {
-        const r = await WAAS.create(an, { side: c.side, fps: c.fps });
-        res.push({ side: c.side, fps: c.fps, estado: c.estado, est: c.est, real: r.info.webpBytes, q: r.info.calidad });
-      } catch (e) { res.push({ side: c.side, fps: c.fps, estado: c.estado, est: c.est, error: e.message }); }
+        const r = await StickerMaker.create(an, { side: c.side, fps: c.fps });
+        res.push({ side: c.side, fps: c.fps, status: c.status, est: c.est, real: r.info.webpBytes, q: r.info.calidad });
+      } catch (e) { res.push({ side: c.side, fps: c.fps, status: c.status, est: c.est, error: e.message }); }
     }
-    const grid = an.cells.filter(c => c.estado !== "fuera").length;
-    const okN = an.cells.filter(c => c.estado === "ok").length;
-    WAAS.release(an);
+    const grid = an.cells.filter(c => c.status !== "unavailable").length;
+    const okN = an.cells.filter(c => c.status === "fits").length;
+    StickerMaker.release(an);
     return { dur: duration, ms: an.ms, cap: an.captureFps + "fps/" + an.captureSide + "px", okN, grid, res };
   };
-  window.testCaps = () => WAAS.capabilities();
+  window.testCaps = () => StickerMaker.capabilities();
 </script>
 </body></html>
