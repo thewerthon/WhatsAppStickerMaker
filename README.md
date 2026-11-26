@@ -20,10 +20,12 @@ Stickers without audio follow WhatsApp's official sticker guide (still up to 100
 
 The extension isn't published in a store; it is loaded unpacked.
 
-1. Download or clone this repository.
+1. Download the `.zip` from the [latest release](../../releases/latest) and extract it to a permanent folder.
 2. Open `chrome://extensions` (or `edge://extensions`, `brave://extensions`) and enable **Developer mode**.
-3. Click **Load unpacked** and select the `extension` folder.
+3. Click **Load unpacked** and select the extracted folder (the one containing `manifest.json`).
 4. Open or reload [WhatsApp Web](https://web.whatsapp.com) and click the extension icon.
+
+To run it from a clone of this repository instead, select its `extension` folder in step 3.
 
 > [!NOTE]
 > This is an unofficial extension. It relies on WhatsApp Web's internal modules, which may change at any time.
