@@ -1,11 +1,12 @@
-# Esta carpeta también contiene datos privados (copias de WhatsApp, videos, registros de prueba).
-# Por seguridad se ignora TODO y solo se publica lo que está en esta lista.
+# Allowlist: only the entries below are published; anything else in the working folder
+# (local settings, test media, logs) stays private.
 /*
-!/.gitignore
+!/.editorconfig
 !/.gitattributes
-!/README.md
+!/.gitignore
+!/CLAUDE.md
 !/LICENSE.md
-!/.github/
-!/extension/
-!/docs/
+!/README.md
 !/dev/
+!/docs/
+!/extension/

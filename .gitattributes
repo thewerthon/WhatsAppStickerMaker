@@ -1,5 +1,14 @@
-# Los scripts de Windows necesitan fin de línea CRLF.
-*.bat text eol=crlf
-*.ps1 text eol=crlf
-*.png binary
+# Text Files
+* text=auto eol=lf
+
+# Binaries Files
 *.mp4 binary
+*.png binary
+*.ttf binary
+
+# Linguist Detectable
+* -linguist-detectable
+*.js linguist-detectable
+
+# Linguist Documentation
+docs/* linguist-documentation
